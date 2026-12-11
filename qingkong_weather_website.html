@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf6ff">
+<title>晴空 Weather｜台灣 36 小時天氣預報</title>
+<style>
+:root{--blue:#2479c8;--deep:#15528d;--sky:#eaf6ff;--ink:#17324d;--muted:#688198;--line:#dcebf6;--white:#fff;--sun:#ffbd52}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:linear-gradient(180deg,#dff2ff 0,#f7fbff 360px,#f5f9fc 100%);min-height:100vh}
+header{max-width:1180px;margin:auto;padding:30px 24px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#fff,#cceaff);display:grid;place-items:center;font-size:27px;box-shadow:0 8px 24px #5da6d533}
+h1{font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:.5px}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.status{font-size:12px;color:var(--deep);background:#fff;padding:9px 13px;border-radius:999px;border:1px solid var(--line)}
+main{max-width:1180px;margin:auto;padding:10px 24px 48px}
+.hero{background:linear-gradient(120deg,#fff 0%,#f2faff 55%,#d9efff 100%);border:1px solid #d6eafa;border-radius:28px;padding:28px;box-shadow:0 16px 45px #28699a12;display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:center}
+.eyebrow{color:var(--blue);font-size:13px;font-weight:700;letter-spacing:1px}.hero h2{font-size:clamp(26px,4vw,40px);margin:9px 0}.hero p{color:var(--muted);line-height:1.7;margin:0}.hero-art{text-align:center;font-size:clamp(70px,12vw,118px);filter:drop-shadow(0 12px 12px #78b7df55)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 18px}.controls input,.controls select{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;color:var(--ink);min-width:190px;outline:none}.controls input:focus,.controls select:focus{border-color:var(--blue)}button{border:0;background:var(--blue);color:#fff;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}button:hover{background:var(--deep)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 14px}.section-head h2{margin:0;font-size:21px}.section-head span{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 24px #1d5b8710;cursor:pointer;transition:.18s}.card:hover{transform:translateY(-3px);box-shadow:0 13px 28px #1d5b871b}.card.selected{border:2px solid var(--blue);padding:17px}
+.city{font-weight:800;font-size:17px}.wx{display:flex;align-items:center;justify-content:space-between;margin:12px 0}.emoji{font-size:34px}.temp{font-size:25px;font-weight:800;color:var(--deep)}.muted{color:var(--muted);font-size:13px}.mini{display:flex;justify-content:space-between;border-top:1px solid #eef4f8;padding-top:10px;margin-top:10px;font-size:13px}
+.detail{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 10px 30px #1d5b8710}.detail h2{margin:0 0 5px}.periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.period{background:#f4faff;border:1px solid #e1eff9;border-radius:16px;padding:16px}.period .time{font-size:12px;color:var(--muted)}.period .big{font-size:26px;margin:8px 0}.period strong{display:block;margin-bottom:6px}
+.notice{margin-top:20px;padding:14px 16px;background:#fff8e8;border:1px solid #ffebc2;color:#79551b;border-radius:14px;font-size:13px;line-height:1.65}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 12px}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);background:#fff;border-radius:18px;border:1px dashed var(--line)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){header{padding:22px 16px 14px}main{padding:8px 16px 36px}.hero{grid-template-columns:1fr;padding:22px}.hero-art{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.periods{grid-template-columns:1fr}.status{display:none}}@media(max-width:390px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">☀️</div><div><h1>晴空 Weather</h1><div class="sub">台灣 36 小時天氣預報</div></div></div>
+ <div class="status" id="status">正在連線中央氣象署…</div>
+</header>
+<main>
+ <section class="hero">
+  <div><div class="eyebrow">TAIWAN WEATHER · CWA OPEN DATA</div><h2>掌握天氣，安排每一天。</h2><p>整合全台縣市未來 36 小時天氣、溫度、降雨機率與舒適度。選擇下方縣市，即可查看各時段預報。</p></div>
+  <div class="hero-art">🌤️</div>
+ </section>
+ <div class="controls">
+  <input id="search" type="search" placeholder="搜尋縣市，例如：臺北市">
+  <select id="sort"><option value="name">依縣市名稱排序</option><option value="rain">降雨機率由高至低</option><option value="temp">最高溫由高至低</option></select>
+  <button id="refresh">重新載入資料</button>
+ </div>
+ <div class="section-head"><h2>全台縣市天氣</h2><span id="updated">資料載入中</span></div>
+ <section class="grid" id="cities"><div class="empty">正在取得中央氣象署預報資料…</div></section>
+ <section class="detail" id="detail"><h2>縣市詳細預報</h2><div class="muted">載入資料後，點選上方縣市卡片查看 36 小時預報。</div></section>
+ <div class="notice"><strong>資料來源與提醒：</strong>中央氣象署開放資料平台 F-C0032-001。預報資訊僅供參考，實際天氣及警特報請以中央氣象署最新公告為準。若瀏覽器因跨來源（CORS）政策阻擋 API，請改由自己的後端代理讀取 API。</div>
+</main>
+<footer>晴空 Weather · 資料來源：交通部中央氣象署開放資料平台</footer>
+<script>
+const API_URL = "https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001?Authorization=CWA-4CC18A4A-20DB-42F8-BBA6-62701D3C76BA";
+let records=[], selected="";
+const $=id=>document.getElementById(id);
+function firstValue(loc,key){const e=(loc.weatherElement||[]).find(x=>x.elementName===key);return e?.time?.[0]?.parameter?.parameterName ?? "—"}
+function maxRain(loc){const e=(loc.weatherElement||[]).find(x=>x.elementName==="PoP");return Math.max(0,...(e?.time||[]).map(t=>Number(t.parameter?.parameterName)||0))}
+function maxTemp(loc){const e=(loc.weatherElement||[]).find(x=>x.elementName==="MaxT");return Math.max(-99,...(e?.time||[]).map(t=>Number(t.parameter?.parameterName)||-99))}
+function icon(wx){if(/雷/.test(wx))return"⛈️";if(/雨|陣雨/.test(wx))return"🌧️";if(/雪/.test(wx))return"❄️";if(/晴/.test(wx)&&/雲/.test(wx))return"🌤️";if(/晴/.test(wx))return"☀️";if(/陰|多雲/.test(wx))return"☁️";return"🌥️"}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const q=$("search").value.trim();let list=records.filter(x=>x.locationName.includes(q));
+ const sort=$("sort").value;if(sort==="rain")list.sort((a,b)=>maxRain(b)-maxRain(a));else if(sort==="temp")list.sort((a,b)=>maxTemp(b)-maxTemp(a));else list.sort((a,b)=>a.locationName.localeCompare(b.locationName,"zh-Hant"));
+ $("cities").innerHTML=list.length?list.map(l=>{const wx=firstValue(l,"Wx"),min=firstValue(l,"MinT"),max=firstValue(l,"MaxT"),rain=maxRain(l);return `<article class="card ${selected===l.locationName?"selected":""}" data-city="${safe(l.locationName)}"><div class="city">${safe(l.locationName)}</div><div class="wx"><span class="emoji">${icon(wx)}</span><span class="temp">${safe(min)}° / ${safe(max)}°</span></div><div class="muted">${safe(wx)}</div><div class="mini"><span>降雨機率</span><strong>${rain}%</strong></div></article>`}).join(""):`<div class="empty">找不到符合的縣市資料。</div>`;
+ document.querySelectorAll("[data-city]").forEach(el=>el.addEventListener("click",()=>showDetail(el.dataset.city)));
+ if(!selected&&list.length)showDetail(list[0].locationName);
+}
+function showDetail(city){
+ selected=city;const l=records.find(x=>x.locationName===city);if(!l)return;
+ $("detail").innerHTML=`<h2>${safe(city)}｜36 小時天氣預報</h2><div class="muted">依中央氣象署發布的三個預報時段呈現</div><div class="periods">${(l.weatherElement?.find(e=>e.elementName==="Wx")?.time||[]).map((t,i)=>{const get=k=>l.weatherElement?.find(e=>e.elementName===k)?.time?.[i];const p=t.parameter||{};const rain=get("PoP")?.parameter?.parameterName??"—",min=get("MinT")?.parameter?.parameterName??"—",max=get("MaxT")?.parameter?.parameterName??"—",ci=get("CI")?.parameter?.parameterName??"—";return `<div class="period"><div class="time">${safe(t.startTime||"")}<br>至 ${safe(t.endTime||"")}</div><div class="big">${icon(p.parameterName||"")}</div><strong>${safe(p.parameterName||"天氣資訊")}</strong><div>🌡️ ${safe(min)}°C – ${safe(max)}°C</div><div>🌧️ 降雨機率：${safe(rain)}%</div><div>🙂 ${safe(ci)}</div></div>`}).join("")}</div>`;
+ renderCardsOnly();
+}
+function renderCardsOnly(){
+ const q=$("search").value.trim();let list=records.filter(x=>x.locationName.includes(q));const sort=$("sort").value;if(sort==="rain")list.sort((a,b)=>maxRain(b)-maxRain(a));else if(sort==="temp")list.sort((a,b)=>maxTemp(b)-maxTemp(a));else list.sort((a,b)=>a.locationName.localeCompare(b.locationName,"zh-Hant"));
+ $("cities").innerHTML=list.map(l=>{const wx=firstValue(l,"Wx"),min=firstValue(l,"MinT"),max=firstValue(l,"MaxT"),rain=maxRain(l);return `<article class="card ${selected===l.locationName?"selected":""}" data-city="${safe(l.locationName)}"><div class="city">${safe(l.locationName)}</div><div class="wx"><span class="emoji">${icon(wx)}</span><span class="temp">${safe(min)}° / ${safe(max)}°</span></div><div class="muted">${safe(wx)}</div><div class="mini"><span>降雨機率</span><strong>${rain}%</strong></div></article>`}).join("")||`<div class="empty">找不到符合的縣市資料。</div>`;
+ document.querySelectorAll("[data-city]").forEach(el=>el.addEventListener("click",()=>showDetail(el.dataset.city)));
+}
+async function load(){
+ $("status").textContent="正在更新資料…";$("refresh").disabled=true;
+ try{
+  const res=await fetch(API_URL,{headers:{Accept:"application/json"}});
+  if(!res.ok)throw new Error("API 回應錯誤："+res.status);
+  const json=await res.json();
+  if(json.success!=="true"||!json.records?.location)throw new Error(json.records?.datasetDescription||"API 回傳格式不符合預期");
+  records=json.records.location;selected="";
+  $("updated").textContent="更新時間："+new Date().toLocaleString("zh-TW");
+  $("status").textContent=`已載入 ${records.length} 個縣市`;
+  render();
+ }catch(err){
+  $("status").textContent="資料連線失敗";
+  $("cities").innerHTML=`<div class="empty"><strong>目前無法取得即時資料</strong><br>${safe(err.message)}<br><br>若訊息包含 Failed to fetch 或 CORS，通常是瀏覽器跨來源限制；請透過本機伺服器或後端代理存取 API。</div>`;
+  $("detail").innerHTML="<h2>縣市詳細預報</h2><div class='muted'>成功連線後會顯示各時段預報。</div>";
+ }finally{$("refresh").disabled=false}
+}
+$("refresh").addEventListener("click",load);$("search").addEventListener("input",render);$("sort").addEventListener("change",render);load();
+</script>
+</body>
+</html>
